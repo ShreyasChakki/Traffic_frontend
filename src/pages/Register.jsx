@@ -13,7 +13,6 @@ const Register = () => {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'operator',
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -73,13 +72,16 @@ const Register = () => {
 
     if (!validateForm()) return;
 
-    const { confirmPassword, ...registerData } = formData;
-    const result = await register(registerData);
-    
-    if (result.success) {
-      navigate('/');
-    } else {
-      setApiError(result.error || 'Registration failed. Please try again.');
+    try {
+      const user = await register(formData.name, formData.email, formData.password);
+      if (user) {
+        // Small delay to ensure state is updated
+        setTimeout(() => {
+          navigate('/');
+        }, 100);
+      }
+    } catch (error) {
+      setApiError(error.message || 'Registration failed. Please try again.');
     }
   };
 
@@ -173,26 +175,6 @@ const Register = () => {
               {errors.email && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>
               )}
-            </div>
-
-            {/* Role Field */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Role
-              </label>
-              <div className="relative">
-                <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <select
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all dark:bg-gray-700 dark:text-white appearance-none cursor-pointer"
-                >
-                  <option value="operator">Operator</option>
-                  <option value="admin">Admin</option>
-                  <option value="viewer">Viewer</option>
-                </select>
-              </div>
             </div>
 
             {/* Password Field */}

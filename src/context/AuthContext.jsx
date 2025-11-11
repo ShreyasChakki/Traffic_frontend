@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import authService from '../services/authService';
+import api from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -18,12 +18,22 @@ export const AuthProvider = ({ children }) => {
 
   // Initialize auth state from localStorage
   useEffect(() => {
-    const initAuth = () => {
+    const initAuth = async () => {
       const storedUser = localStorage.getItem('user');
       const accessToken = localStorage.getItem('accessToken');
       
       if (storedUser && accessToken) {
-        setUser(JSON.parse(storedUser));
+        try {
+          // Verify token is still valid by fetching current user
+          const response = await api.get('/auth/me');
+          setUser(response.data.data.user);
+        } catch (error) {
+          // Token invalid, clear storage
+          console.error('Auth initialization failed:', error);
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('user');
+        }
       }
       setLoading(false);
     };
@@ -31,25 +41,25 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, []);
 
-  // Register new user
-  const register = async (userData) => {
+  // Register new user (always creates viewer role)
+  const register = async (name, email, password) => {
     try {
       setError(null);
       setLoading(true);
-      const response = await authService.register(userData);
+      const response = await api.post('/auth/register', { name, email, password });
       
-      if (response.success && response.data) {
-        const user = response.data.user;
-        
-        // authService already stores tokens, just update user state
-        setUser(user);
-        return { success: true };
-      } else {
-        throw new Error(response.error || 'Registration failed');
-      }
+      const { user, accessToken, refreshToken } = response.data.data;
+      
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('user', JSON.stringify(user));
+      setUser(user);
+      
+      return user;
     } catch (err) {
-      setError(err.message || 'Registration failed');
-      return { success: false, error: err.message };
+      const errorMsg = err.response?.data?.error || err.response?.data?.message || 'Registration failed';
+      setError(errorMsg);
+      throw new Error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -60,20 +70,20 @@ export const AuthProvider = ({ children }) => {
     try {
       setError(null);
       setLoading(true);
-      const response = await authService.login({ email, password });
+      const response = await api.post('/auth/login', { email, password });
       
-      if (response.success && response.data) {
-        const userData = response.data.user;
-        
-        // authService already stores tokens, just update user state
-        setUser(userData);
-        return { success: true };
-      } else {
-        throw new Error(response.error || 'Login failed');
-      }
+      const { user, accessToken, refreshToken } = response.data.data;
+      
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('user', JSON.stringify(user));
+      setUser(user);
+      
+      return user;
     } catch (err) {
-      setError(err.message || 'Login failed');
-      return { success: false, error: err.message };
+      const errorMsg = err.response?.data?.error || err.response?.data?.message || 'Login failed';
+      setError(errorMsg);
+      throw new Error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -82,11 +92,13 @@ export const AuthProvider = ({ children }) => {
   // Logout user
   const logout = async () => {
     try {
-      await authService.logout();
-    } catch (err) {
-      console.error('Logout error:', err);
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        await api.post('/auth/logout', { refreshToken });
+      }
+    } catch (error) {
+      console.error('Logout error:', error);
     } finally {
-      // Clear local storage and state
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       localStorage.removeItem('user');
@@ -94,43 +106,44 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // Refresh access token
-  const refreshToken = async () => {
-    try {
-      const response = await authService.refreshToken();
-      if (response.success) {
-        localStorage.setItem('accessToken', response.data.accessToken);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error('Token refresh failed:', err);
-      await logout();
-      return false;
-    }
-  };
-
-  // Request password reset
+  // Forgot password
   const forgotPassword = async (email) => {
     try {
       setError(null);
-      const response = await authService.forgotPassword(email);
-      return response;
+      const response = await api.post('/auth/forgot-password', { email });
+      return { success: true, data: response.data };
     } catch (err) {
-      setError(err.message || 'Password reset request failed');
-      return { success: false, error: err.message };
+      const errorMsg = err.response?.data?.error || err.response?.data?.message || 'Failed to send reset email';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
     }
   };
 
-  // Reset password with token
-  const resetPassword = async (token, newPassword) => {
+  // Reset password
+  const resetPassword = async (resetToken, newPassword) => {
     try {
       setError(null);
-      const response = await authService.resetPassword(token, newPassword);
-      return response;
+      const response = await api.post('/auth/reset-password', { resetToken, newPassword });
+      return { success: true, data: response.data };
     } catch (err) {
-      setError(err.message || 'Password reset failed');
-      return { success: false, error: err.message };
+      const errorMsg = err.response?.data?.error || err.response?.data?.message || 'Failed to reset password';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+  };
+
+  // Get user role from JWT token
+  const getUserRole = () => {
+    if (user?.role) return user.role;
+    
+    const token = localStorage.getItem('accessToken');
+    if (!token) return null;
+    
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.role;
+    } catch {
+      return null;
     }
   };
 
@@ -141,10 +154,10 @@ export const AuthProvider = ({ children }) => {
     register,
     login,
     logout,
-    refreshToken,
     forgotPassword,
     resetPassword,
-    isAuthenticated: !!user,
+    getUserRole,
+    isAuthenticated: !!user && !!localStorage.getItem('accessToken'),
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Lock,
+  Shield,
 } from 'lucide-react';
 import { usePermissions } from '../hooks/usePermissions';
 import { PERMISSIONS } from '../utils/rolePermissions';
@@ -74,8 +75,22 @@ const Sidebar = () => {
     },
   ];
 
-  // Filter nav items based on user permissions
-  const visibleNavItems = navItems.filter(item => can(item.permission));
+  // Add Admin Panel for owners only
+  const adminNavItems = role === 'owner' ? [
+    { 
+      path: '/admin', 
+      icon: Shield, 
+      label: 'Admin Panel', 
+      color: 'text-purple-500',
+      permission: null, // Owner-only, no permission check needed
+    },
+  ] : [];
+
+  // Filter nav items based on user permissions and combine with admin items
+  const visibleNavItems = [
+    ...navItems.filter(item => can(item.permission)),
+    ...adminNavItems
+  ];
 
   return (
     <>

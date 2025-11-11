@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Admin Login - Traffic Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .credentials {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .credentials h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .cred-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .cred-label {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .cred-value {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+        
+        .output {
+            background: #1a202c;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .output:empty::before {
+            content: 'Test results will appear here...';
+            color: #718096;
+        }
+        
+        .success {
+            color: #68d391;
+        }
+        
+        .error {
+            color: #fc8181;
+        }
+        
+        .info {
+            color: #63b3ed;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status.online {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .status.offline {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Admin Login Test</h1>
+        <p class="subtitle">Test backend connection and owner login</p>
+        
+        <div class="credentials">
+            <h3>📋 Owner Credentials</h3>
+            <div class="cred-item">
+                <span class="cred-label">Email:</span>
+                <span class="cred-value">owner@smarttraffic.com</span>
+            </div>
+            <div class="cred-item">
+                <span class="cred-label">Password:</span>
+                <span class="cred-value">Owner@123456</span>
+            </div>
+            <div class="cred-item">
+                <span class="cred-label">Role:</span>
+                <span class="cred-value">owner</span>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-secondary" onclick="testBackend()">1. Test Backend</button>
+            <button class="btn-primary" onclick="testLogin()">2. Test Login</button>
+            <button class="btn-secondary" onclick="testToken()">3. Verify Token</button>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-secondary" onclick="testAdminAccess()">4. Test Admin Access</button>
+            <button class="btn-danger" onclick="clearStorage()">Clear Storage</button>
+        </div>
+        
+        <div id="output" class="output"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            output.innerHTML += `[${timestamp}] ${prefix} ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        function clear() {
+            output.innerHTML = '';
+        }
+        
+        async function testBackend() {
+            clear();
+            log('Testing backend connection...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/test/health`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    log('Backend is online! ✨', 'success');
+                    log(JSON.stringify(data, null, 2), 'info');
+                } else {
+                    log('Backend responded but with error', 'error');
+                    log(JSON.stringify(data, null, 2), 'error');
+                }
+            } catch (error) {
+                log('Backend is offline! ⚠️', 'error');
+                log('Error: ' + error.message, 'error');
+                log('\nMake sure backend is running:', 'info');
+                log('cd TrafficBackend', 'info');
+                log('npm run dev', 'info');
+            }
+        }
+        
+        async function testLogin() {
+            clear();
+            log('Testing owner login...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'owner@smarttraffic.com',
+                        password: 'Owner@123456'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log('Login successful! 🎉', 'success');
+                    log(`User: ${data.data.user.name}`, 'success');
+                    log(`Email: ${data.data.user.email}`, 'success');
+                    log(`Role: ${data.data.user.role}`, 'success');
+                    
+                    // Store tokens
+                    localStorage.setItem('accessToken', data.data.accessToken);
+                    localStorage.setItem('refreshToken', data.data.refreshToken);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    
+                    log('\nTokens stored in localStorage ✅', 'success');
+                    log(`Access Token: ${data.data.accessToken.substring(0, 50)}...`, 'info');
+                } else {
+                    log('Login failed! ❌', 'error');
+                    log('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                log('Login request failed!', 'error');
+                log('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testToken() {
+            clear();
+            log('Verifying token...', 'info');
+            
+            const token = localStorage.getItem('accessToken');
+            
+            if (!token) {
+                log('No token found! Please login first.', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/me`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log('Token is valid! ✅', 'success');
+                    log(`User: ${data.data.user.name}`, 'success');
+                    log(`Email: ${data.data.user.email}`, 'success');
+                    log(`Role: ${data.data.user.role}`, 'success');
+                    log(`Active: ${data.data.user.isActive}`, 'success');
+                    
+                    if (data.data.user.role === 'owner') {
+                        log('\n🎯 Owner access confirmed!', 'success');
+                    }
+                } else {
+                    log('Token is invalid! ❌', 'error');
+                    log('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                log('Token verification failed!', 'error');
+                log('Error: ' + error.message, 'error');
+            }
+        }
+        
+        async function testAdminAccess() {
+            clear();
+            log('Testing admin endpoint access...', 'info');
+            
+            const token = localStorage.getItem('accessToken');
+            
+            if (!token) {
+                log('No token found! Please login first.', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/admin/users`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    log('Admin access granted! 🎉', 'success');
+                    log(`Total users: ${data.data.users.length}`, 'success');
+                    log('\nUsers list:', 'info');
+                    data.data.users.forEach(user => {
+                        log(`- ${user.name} (${user.email}) - Role: ${user.role}`, 'info');
+                    });
+                } else {
+                    log('Admin access denied! ❌', 'error');
+                    log('Error: ' + data.error, 'error');
+                }
+            } catch (error) {
+                log('Admin access test failed!', 'error');
+                log('Error: ' + error.message, 'error');
+            }
+        }
+        
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            clear();
+            log('Storage cleared! ✅', 'success');
+            log('You can now test login again.', 'info');
+        }
+        
+        // Check current storage on load
+        window.addEventListener('load', () => {
+            const token = localStorage.getItem('accessToken');
+            const user = localStorage.getItem('user');
+            
+            if (token && user) {
+                const userData = JSON.parse(user);
+                log(`Already logged in as: ${userData.email} (${userData.role})`, 'success');
+                log('You can verify token or test admin access.', 'info');
+            } else {
+                log('Not logged in. Start by testing backend connection.', 'info');
+            }
+        });
+    </script>
+</body>
+</html>

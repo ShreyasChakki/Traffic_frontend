@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Login - Owner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .status {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        .status.loading {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Auto Login</h1>
+        
+        <div id="status" class="status loading">
+            <div class="spinner"></div>
+            <p>Attempting to login as owner...</p>
+        </div>
+        
+        <div id="buttons" style="display: none;">
+            <button class="btn btn-primary" onclick="goToDashboard()">Go to Dashboard</button>
+            <button class="btn btn-secondary" onclick="retryLogin()">Retry Login</button>
+        </div>
+        
+        <div id="details" class="details" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const FRONTEND_URL = 'http://localhost:5174';
+        
+        function log(message) {
+            const details = document.getElementById('details');
+            details.style.display = 'block';
+            details.innerHTML += `${new Date().toLocaleTimeString()} - ${message}\n`;
+            details.scrollTop = details.scrollHeight;
+        }
+        
+        async function autoLogin() {
+            const statusDiv = document.getElementById('status');
+            const buttonsDiv = document.getElementById('buttons');
+            
+            try {
+                log('Starting auto-login process...');
+                log('Backend URL: ' + API_URL);
+                
+                // Check backend health
+                log('Checking backend status...');
+                try {
+                    const healthResponse = await fetch(`${API_URL}/test/health`);
+                    if (healthResponse.ok) {
+                        log('✅ Backend is online');
+                    } else {
+                        throw new Error('Backend health check failed');
+                    }
+                } catch (error) {
+                    throw new Error('Backend is not running. Please start it with: cd TrafficBackend && npm run dev');
+                }
+                
+                // Attempt login
+                log('Attempting login with owner credentials...');
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'owner@smarttraffic.com',
+                        password: 'Owner@123456'
+                    })
+                });
+                
+                const data = await response.json();
+                log('Login response received');
+                
+                if (data.success) {
+                    log('✅ Login successful!');
+                    log(`User: ${data.data.user.name}`);
+                    log(`Email: ${data.data.user.email}`);
+                    log(`Role: ${data.data.user.role}`);
+                    
+                    // Store tokens
+                    localStorage.setItem('accessToken', data.data.accessToken);
+                    localStorage.setItem('refreshToken', data.data.refreshToken);
+                    localStorage.setItem('user', JSON.stringify(data.data.user));
+                    
+                    log('✅ Tokens stored in localStorage');
+                    
+                    // Update UI
+                    statusDiv.className = 'status success';
+                    statusDiv.innerHTML = `
+                        <h2>✅ Login Successful!</h2>
+                        <p>Welcome, ${data.data.user.name}</p>
+                        <p>Role: <strong>${data.data.user.role}</strong></p>
+                    `;
+                    
+                    buttonsDiv.style.display = 'block';
+                    
+                    // Auto-redirect after 2 seconds
+                    log('Redirecting to dashboard in 2 seconds...');
+                    setTimeout(() => {
+                        window.location.href = `${FRONTEND_URL}/`;
+                    }, 2000);
+                    
+                } else {
+                    throw new Error(data.error || 'Login failed');
+                }
+                
+            } catch (error) {
+                log('❌ Error: ' + error.message);
+                
+                statusDiv.className = 'status error';
+                statusDiv.innerHTML = `
+                    <h2>❌ Login Failed</h2>
+                    <p>${error.message}</p>
+                `;
+                
+                buttonsDiv.style.display = 'block';
+            }
+        }
+        
+        function goToDashboard() {
+            window.location.href = `${FRONTEND_URL}/`;
+        }
+        
+        function retryLogin() {
+            location.reload();
+        }
+        
+        // Start auto-login on page load
+        window.addEventListener('load', () => {
+            autoLogin();
+        });
+    </script>
+</body>
+</html>

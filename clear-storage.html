@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear Storage</title>
+</head>
+<body>
+    <h1>Clear Browser Storage</h1>
+    <button onclick="clearStorage()">Clear All Storage</button>
+    <div id="result"></div>
+    
+    <script>
+        function clearStorage() {
+            localStorage.clear();
+            sessionStorage.clear();
+            document.getElementById('result').innerHTML = '<p style="color: green;">Storage cleared! You can now close this tab and try signing up again.</p>';
+        }
+        
+        // Show current storage
+        document.body.innerHTML += '<h2>Current Storage:</h2>';
+        document.body.innerHTML += '<pre>' + JSON.stringify({
+            localStorage: {...localStorage},
+            sessionStorage: {...sessionStorage}
+        }, null, 2) + '</pre>';
+    </script>
+</body>
+</html>

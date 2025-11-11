@@ -53,12 +53,16 @@ const Login = () => {
 
     if (!validateForm()) return;
 
-    const result = await login(formData.email, formData.password);
-    
-    if (result.success) {
-      navigate('/');
-    } else {
-      setApiError(result.error || 'Login failed. Please try again.');
+    try {
+      const user = await login(formData.email, formData.password);
+      if (user) {
+        // Small delay to ensure state is updated
+        setTimeout(() => {
+          navigate('/');
+        }, 100);
+      }
+    } catch (error) {
+      setApiError(error.message || 'Login failed. Please try again.');
     }
   };
 

@@ -1,0 +1,318 @@
+================================================================================
+BACKEND API ROUTES NEEDED FOR TRAFFIC MANAGEMENT SYSTEM
+================================================================================
+
+BASE URL: http://localhost:5000/api
+
+================================================================================
+1. AUTH ROUTES (Already implemented - just verify these exist)
+================================================================================
+POST   /auth/register          - Register new user (viewer role by default)
+POST   /auth/login             - Login user
+POST   /auth/logout            - Logout user
+POST   /auth/refresh           - Refresh access token
+GET    /auth/me                - Get current user
+POST   /auth/forgot-password   - Send password reset email
+POST   /auth/reset-password    - Reset password with token
+
+================================================================================
+2. ADMIN ROUTES (Partially implemented - need role change endpoint)
+================================================================================
+GET    /admin/users            - Get all users
+POST   /admin/users            - Create new admin/operator user
+PATCH  /admin/users/:id/role   - Update user role ⚠️ PRIORITY FIX
+DELETE /admin/users/:id        - Delete user
+
+================================================================================
+3. DASHBOARD ROUTES (Need implementation)
+================================================================================
+GET    /dashboard/stats        
+Response: { activeIntersections, currentFlow, avgWaitTime, activeAlerts }
+
+GET    /dashboard/traffic-status
+Response: { chartData: [{ time, vehicles, waitTime, efficiency }] }
+
+GET    /dashboard/events?limit=10
+Response: { events: [{ id, type, message, location, timestamp, priority, isRead }] }
+
+GET    /dashboard/events/unread-count
+Response: { count: 5 }
+
+PUT    /dashboard/events/:id/read
+Response: { success: true }
+
+PUT    /dashboard/events/read-all
+Response: { success: true }
+
+GET    /dashboard/performance?timeRange=7days
+Response: { metrics: { avgWaitTime, throughput, efficiency } }
+
+================================================================================
+4. EMERGENCY ROUTES (Need implementation)
+================================================================================
+GET    /emergencies
+Response: { emergencies: [{ id, type, location, status, priority, eta, timestamp }] }
+
+GET    /emergencies/:id
+Response: { emergency: { id, type, location, details... } }
+
+POST   /emergencies
+Body: { type, location, priority, vehicleId, description }
+Response: { emergency: {...} }
+
+PUT    /emergencies/:id/clear-route
+Body: { intersectionIds: [], priority: 'critical' }
+Response: { success: true }
+
+PUT    /emergencies/:id/resolve
+Body: { notes, resolvedBy }
+Response: { success: true }
+
+PUT    /emergencies/:id/status
+Body: { status: 'active'|'enroute'|'resolved' }
+Response: { emergency: {...} }
+
+GET    /emergencies/history?limit=50&status=resolved
+Response: { emergencies: [...] }
+
+GET    /emergencies/stats?startDate&endDate
+Response: { total, resolved, avgResponseTime }
+
+POST   /emergencies/route/optimal
+Body: { start, destination, vehicleType }
+Response: { route: [...], eta: 300 }
+
+================================================================================
+5. CONTROL PANEL ROUTES (Need implementation)
+================================================================================
+GET    /control/:intersectionId/status
+Response: { signalState, mode, lastUpdate, vehicleCount }
+
+POST   /control/:intersectionId/override
+Body: { signal: 'red'|'yellow'|'green', duration: 60, reason }
+Response: { success: true }
+
+POST   /control/:intersectionId/reset
+Response: { success: true }
+
+GET    /control/:intersectionId/schedule
+Response: { schedule: [{ time, greenDuration, redDuration }] }
+
+PUT    /control/:intersectionId/schedule
+Body: { schedule: [...] }
+Response: { success: true }
+
+GET    /control/:intersectionId/timing
+Response: { green: 60, yellow: 5, red: 45 }
+
+PUT    /control/:intersectionId/timing
+Body: { green: 60, yellow: 5, red: 45 }
+Response: { success: true }
+
+GET    /control/permissions
+Response: { canOverride, canModify, canSchedule }
+
+POST   /control/bulk-override
+Body: { intersectionIds: [], signal, duration }
+Response: { success: true, count: 5 }
+
+GET    /control/overrides/active
+Response: { overrides: [{ id, intersectionId, signal, expiresAt }] }
+
+================================================================================
+6. ANALYTICS ROUTES (Need implementation)
+================================================================================
+GET    /analytics/overview?dateRange=7days
+Response: { totalVehicles, avgWaitTime, peakHours, efficiency }
+
+GET    /analytics/peak-hours?days=7
+Response: { peakHours: [{ hour, vehicleCount, avgWaitTime }] }
+
+GET    /analytics/heatmap?days=7&hours=24
+Response: { heatmap: [[congestionLevel]] }
+
+GET    /analytics/performance?limit=10
+Response: { intersections: [{ id, name, efficiency, waitTime }] }
+
+GET    /analytics/comparison
+Response: { intersections: [{ id, name, waitTime, vehicles, efficiency }] }
+
+GET    /analytics/metrics?metric=flow
+Response: { data: [...] }
+
+GET    /analytics/export?format=csv&dateRange=7days
+Response: CSV file or { downloadUrl }
+
+GET    /analytics/historical?startDate&endDate&intersectionId
+Response: { data: [...] }
+
+GET    /analytics/trends?period=daily
+Response: { trends: [{ date, vehicles, waitTime }] }
+
+GET    /analytics/efficiency
+Response: { scores: [{ intersectionId, score }] }
+
+================================================================================
+7. PLANNER ROUTES (Need implementation)
+================================================================================
+POST   /planner/calculate
+Body: { start, destination, arrivalTime, preferences }
+Response: { departureTime, route, duration, confidence }
+
+GET    /planner/congestion?date&dayOfWeek
+Response: { pattern: [{ hour, congestionLevel }] }
+
+GET    /planner/junctions
+Response: { junctions: [{ id, name, location }] }
+
+POST   /planner/route
+Body: { start, destination }
+Response: { route: [...], distance, duration }
+
+POST   /planner/routes/alternatives
+Body: { start, destination, count: 3 }
+Response: { routes: [...] }
+
+POST   /planner/predict/travel-time
+Body: { start, destination, departureTime }
+Response: { predictedTime, confidence }
+
+POST   /planner/optimal-departures
+Body: { start, destination, arrivalTime }
+Response: { departures: [{ time, duration, congestion }] }
+
+================================================================================
+8. TRAFFIC/INTERSECTION ROUTES (Need implementation)
+================================================================================
+GET    /intersections
+Response: { intersections: [{ id, name, location, status }] }
+
+GET    /intersections/:id
+Response: { intersection: { id, name, location, config } }
+
+GET    /intersections/:id/status
+Response: { signalState, vehicleCount, waitTime, timestamp }
+
+PUT    /intersections/:id/signal
+Body: { signalState: 'red'|'yellow'|'green', duration: 60 }
+Response: { success: true }
+
+GET    /traffic/stats?startDate&endDate&intersectionId
+Response: { totalVehicles, avgWaitTime, peakTime }
+
+GET    /traffic/realtime
+Response: { intersections: [{ id, vehicleCount, congestion }] }
+
+GET    /traffic/heatmap?days=7
+Response: { heatmap: [...] }
+
+POST   /traffic/incidents
+Body: { location, type, severity, description }
+Response: { incident: {...} }
+
+GET    /intersections/:id/vehicles
+Response: { north: 10, south: 8, east: 12, west: 6 }
+
+================================================================================
+9. SETTINGS ROUTES (Need implementation)
+================================================================================
+GET    /settings
+Response: { theme, notifications, autoSync, language }
+
+PUT    /settings
+Body: { theme, notifications, autoSync }
+Response: { success: true }
+
+POST   /settings/reset
+Response: { settings: { defaultSettings } }
+
+GET    /settings/system (Admin only)
+Response: { systemConfig }
+
+PUT    /settings/system (Admin only)
+Body: { systemConfig }
+Response: { success: true }
+
+GET    /settings/notifications
+Response: { email, push, sms, preferences }
+
+PUT    /settings/notifications
+Body: { email, push, sms }
+Response: { success: true }
+
+================================================================================
+STANDARD RESPONSE FORMAT
+================================================================================
+Success Response:
+{
+  "success": true,
+  "message": "Operation successful",
+  "data": { ... }
+}
+
+Error Response:
+{
+  "success": false,
+  "error": "Error message",
+  "code": "ERROR_CODE"
+}
+
+================================================================================
+AUTHENTICATION
+================================================================================
+All routes except /auth/* require:
+Header: Authorization: Bearer <accessToken>
+
+================================================================================
+ROLE PERMISSIONS
+================================================================================
+owner    - Full access to everything
+admin    - All permissions except user role management
+operator - View + modify signals, create emergencies, create routes
+viewer   - Read-only access
+
+================================================================================
+IMPLEMENTATION PRIORITY
+================================================================================
+HIGH PRIORITY (Core functionality):
+1. PATCH /admin/users/:id/role - Fix role change ⚠️
+2. Dashboard routes (GET /dashboard/*)
+3. Intersection routes (GET /intersections/*)
+4. Emergency basic routes (GET, POST /emergencies)
+
+MEDIUM PRIORITY:
+5. Control panel routes
+6. Analytics basic routes
+7. Traffic stats routes
+
+LOW PRIORITY:
+8. Planner routes
+9. Advanced analytics
+10. Settings routes
+
+================================================================================
+NOTES FOR BACKEND DEVELOPER
+================================================================================
+1. Use MongoDB for data storage
+2. Implement JWT authentication (already done)
+3. Add role-based middleware for authorization
+4. Use Express.js for routing
+5. Add request validation middleware
+6. Implement rate limiting for security
+7. Add proper error handling
+8. Use async/await for all database operations
+9. Add API logging for debugging
+10. CORS must allow frontend origin (http://localhost:5173)
+
+================================================================================
+TESTING THE ROUTES
+================================================================================
+After implementing each route group:
+1. Test with Postman/Thunder Client
+2. Verify authentication works
+3. Test role permissions
+4. Check error responses
+5. Verify data validation
+6. Test with frontend
+
+================================================================================

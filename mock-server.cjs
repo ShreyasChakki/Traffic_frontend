@@ -27,9 +27,18 @@ const parseBody = (req) => {
   });
 };
 
-// Generate mock JWT token
-const generateToken = (userId) => {
-  return `mock_token_${userId}_${Date.now()}`;
+// Generate mock JWT token (with proper JWT structure)
+const generateToken = (userId, role = 'viewer') => {
+  // Create a proper JWT-like structure with base64 encoded payload
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = btoa(JSON.stringify({ 
+    userId, 
+    role, 
+    exp: Math.floor(Date.now() / 1000) + (60 * 60 * 24) // 24 hours
+  }));
+  const signature = btoa(`mock_signature_${userId}_${Date.now()}`);
+  
+  return `${header}.${payload}.${signature}`;
 };
 
 // CORS headers
@@ -74,13 +83,13 @@ const server = http.createServer(async (req, res) => {
         id: String(users.length + 1),
         name,
         email,
-        role: role || 'operator',
+        role: role || 'viewer',
       };
       users.push({ ...user, password });
 
       // Generate tokens
-      const accessToken = generateToken(user.id);
-      const refreshToken = generateToken(user.id + '_refresh');
+      const accessToken = generateToken(user.id, user.role);
+      const refreshToken = generateToken(user.id + '_refresh', user.role);
       tokens.set(refreshToken, user.id);
 
       res.writeHead(200, corsHeaders);
@@ -115,8 +124,8 @@ const server = http.createServer(async (req, res) => {
       const { password: _, ...user } = userWithPassword;
 
       // Generate tokens
-      const accessToken = generateToken(user.id);
-      const refreshToken = generateToken(user.id + '_refresh');
+      const accessToken = generateToken(user.id, user.role);
+      const refreshToken = generateToken(user.id + '_refresh', user.role);
       tokens.set(refreshToken, user.id);
 
       res.writeHead(200, corsHeaders);

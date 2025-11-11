@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login Instructions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 16px;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+        
+        .warning h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .warning p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .credentials {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .credentials h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .cred-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .cred-label {
+            color: #666;
+            font-weight: 600;
+            width: 100px;
+            font-size: 14px;
+        }
+        
+        .cred-value {
+            flex: 1;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+        
+        .copy-btn.copied {
+            background: #28a745;
+        }
+        
+        .steps {
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .steps h3 {
+            color: #1565c0;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-text {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+            display: block;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .troubleshooting {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .troubleshooting h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .troubleshooting ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .troubleshooting li {
+            padding: 8px 0;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .troubleshooting li:before {
+            content: "→ ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Owner Login Guide</h1>
+        <p class="subtitle">Follow these steps to login as owner</p>
+        
+        <div class="warning">
+            <h3>⚠️ Important: Clear Browser Autofill</h3>
+            <p>Your browser is autofilling incorrect values. Please type the credentials manually or use the copy buttons below.</p>
+        </div>
+        
+        <div class="credentials">
+            <h3>📋 Owner Credentials</h3>
+            
+            <div class="cred-item">
+                <span class="cred-label">Email:</span>
+                <span class="cred-value" id="email">owner@smarttraffic.com</span>
+                <button class="copy-btn" onclick="copyText('email', this)">Copy</button>
+            </div>
+            
+            <div class="cred-item">
+                <span class="cred-label">Password:</span>
+                <span class="cred-value" id="password">Owner@123456</span>
+                <button class="copy-btn" onclick="copyText('password', this)">Copy</button>
+            </div>
+        </div>
+        
+        <div class="steps">
+            <h3>📝 Login Steps</h3>
+            
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-text">
+                    <strong>Clear browser data</strong><br>
+                    Press <code>Ctrl + Shift + Delete</code> and clear "Autofill form data" or use incognito mode
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-text">
+                    <strong>Go to login page</strong><br>
+                    Click the "Go to Login Page" button below or navigate to <code>http://localhost:5174/login</code>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-text">
+                    <strong>Copy email</strong><br>
+                    Click the "Copy" button next to the email above, then paste it in the email field
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-text">
+                    <strong>Copy password</strong><br>
+                    Click the "Copy" button next to the password above, then paste it in the password field
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">5</div>
+                <div class="step-text">
+                    <strong>Click "Sign In"</strong><br>
+                    You should be redirected to the dashboard with full owner access
+                </div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <a href="http://localhost:5174/login" class="btn btn-primary" target="_blank">
+                🚀 Go to Login Page
+            </a>
+            <button class="btn btn-secondary" onclick="openIncognito()">
+                🕵️ Instructions for Incognito
+            </button>
+        </div>
+        
+        <div class="troubleshooting">
+            <h3>🔧 Still Having Issues?</h3>
+            <ul>
+                <li>Make sure backend server is running on port 5000</li>
+                <li>Try using incognito/private browsing mode</li>
+                <li>Clear all browser data (Ctrl + Shift + Delete)</li>
+                <li>Type the credentials manually instead of pasting</li>
+                <li>Check browser console (F12) for error messages</li>
+                <li>Verify backend is accessible at <code>http://localhost:5000/api/test/health</code></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function copyText(elementId, button) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+        
+        function openIncognito() {
+            alert(
+                'To open in Incognito/Private mode:\n\n' +
+                'Chrome: Ctrl + Shift + N\n' +
+                'Firefox: Ctrl + Shift + P\n' +
+                'Edge: Ctrl + Shift + N\n\n' +
+                'Then navigate to: http://localhost:5174/login\n' +
+                'And use the credentials shown above.'
+            );
+        }
+        
+        // Auto-check backend status
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('http://localhost:5000/api/test/health');
+                if (response.ok) {
+                    console.log('✅ Backend is online');
+                } else {
+                    console.warn('⚠️ Backend responded but with error');
+                }
+            } catch (error) {
+                alert('⚠️ Backend is not running!\n\nPlease start the backend server:\ncd TrafficBackend\nnpm run dev');
+            }
+        });
+    </script>
+</body>
+</html>
